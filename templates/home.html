@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>BreastCancerAI — Advanced Detection & Awareness Platform</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Professional AI-powered breast cancer detection platform. 95%+ accuracy. Wisconsin dataset predictor and mammography mass detection.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <style>
+        /* ════════════════════════════════════
+           DESIGN TOKENS
+        ════════════════════════════════════ */
+        :root {
+            --pink:        #e91e63;
+            --pink-dark:   #ad1457;
+            --pink-light:  #f8bbd9;
+            --pink-pale:   #fce4ec;
+            --purple:      #7c3aed;
+            --purple-dark: #5b21b6;
+            --teal:        #0d9488;
+            --gold:        #f59e0b;
+            --gray-50:     #f9fafb;
+            --gray-100:    #f3f4f6;
+            --gray-200:    #e5e7eb;
+            --gray-400:    #9ca3af;
+            --gray-600:    #4b5563;
+            --gray-800:    #1f2937;
+            --gray-900:    #111827;
+            --shadow-sm:   0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+            --shadow-md:   0 4px 20px rgba(0,0,0,.10);
+            --shadow-lg:   0 10px 40px rgba(0,0,0,.14);
+            --shadow-xl:   0 20px 60px rgba(0,0,0,.18);
+            --radius-sm:   8px;
+            --radius-md:   16px;
+            --radius-lg:   24px;
+            --radius-xl:   36px;
+            --transition:  all 0.35s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        /* ════════════════════════════════════
+           BASE
+        ════════════════════════════════════ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fff;
+            color: var(--gray-800);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        ::selection { background: var(--pink-light); color: var(--pink-dark); }
+        img { display: block; }
+
+        /* ════════════════════════════════════
+           NAVBAR
+        ════════════════════════════════════ */
+        .navbar {
+            padding: 0;
+            backdrop-filter: blur(20px);
+            background: rgba(255,255,255,0.92) !important;
+            border-bottom: 1px solid var(--gray-200);
+            transition: var(--transition);
+        }
+        .navbar.scrolled { box-shadow: var(--shadow-md); }
+        .navbar-inner { height: 72px; display: flex; align-items: center; width: 100%; }
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: var(--gray-900) !important;
+            letter-spacing: -0.5px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .brand-icon {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(233,30,99,0.35);
+        }
+        .nav-link {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--gray-600) !important;
+            padding: 8px 16px !important;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+        .nav-link:hover, .nav-link.active { color: var(--pink) !important; background: var(--pink-pale); }
+        .nav-cta {
+            background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+            color: white !important;
+            border-radius: 50px;
+            padding: 8px 22px !important;
+            box-shadow: 0 4px 12px rgba(233,30,99,0.35);
+        }
+        .nav-cta:hover { background: linear-gradient(135deg, var(--pink-dark), #880e4f) !important; color: white !important; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(233,30,99,0.45); }
+
+        /* ════════════════════════════════════
+           HERO
+        ════════════════════════════════════ */
+        .hero {
+            min-height: 100vh;
+            position: relative;
+            display: flex; align-items: center;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, #0f0416 0%, #1a0828 40%, #2d0d3a 70%, #1a0520 100%);
+            z-index: 0;
+        }
+        .hero-grid {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(233,30,99,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(233,30,99,0.06) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 1;
+        }
+        .hero-glow-1 {
+            position: absolute; top: -200px; right: -200px;
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(233,30,99,0.25) 0%, transparent 70%);
+            border-radius: 50%; z-index: 1;
+            animation: glowPulse 6s ease-in-out infinite;
+        }
+        .hero-glow-2 {
+            position: absolute; bottom: -200px; left: -100px;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(124,58,237,0.2) 0%, transparent 70%);
+            border-radius: 50%; z-index: 1;
+        }
+        @keyframes glowPulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+        .hero-content { position: relative; z-index: 2; padding: 120px 0 80px; }
+        .hero-eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(233,30,99,0.15);
+            border: 1px solid rgba(233,30,99,0.35);
+            color: #f48fb1;
+            padding: 6px 16px; border-radius: 50px;
+            font-size: 0.82rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+        .hero-eyebrow::before {
+            content: '';
+            width: 6px; height: 6px;
+            background: var(--pink);
+            border-radius: 50%;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.8rem, 6vw, 5rem);
+            font-weight: 800;
+            color: white;
+            line-height: 1.1;
+            letter-spacing: -1px;
+            margin-bottom: 24px;
+        }
+        .hero-title .accent {
+            background: linear-gradient(135deg, #f48fb1, var(--pink), #e91e8c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: rgba(255,255,255,0.65);
+            max-width: 540px;
+            margin-bottom: 40px;
+            font-weight: 300;
+            line-height: 1.8;
+        }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 60px; }
+        .btn-hero-primary {
+            background: linear-gradient(135deg, var(--pink), #c2185b);
+            color: white; border: none;
+            padding: 15px 36px; border-radius: 50px;
+            font-weight: 600; font-size: 1rem;
+            box-shadow: 0 8px 24px rgba(233,30,99,0.45);
+            transition: var(--transition);
+            display: inline-flex; align-items: center; gap: 10px;
+            text-decoration: none;
+        }
+        .btn-hero-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(233,30,99,0.55); color: white; }
+        .btn-hero-secondary {
+            background: rgba(255,255,255,0.08);
+            border: 1.5px solid rgba(255,255,255,0.2);
+            color: white; padding: 15px 36px; border-radius: 50px;
+            font-weight: 500; font-size: 1rem;
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+            display: inline-flex; align-items: center; gap: 10px;
+            text-decoration: none;
+        }
+        .btn-hero-secondary:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.4); color: white; transform: translateY(-3px); }
+        .hero-badges { display: flex; flex-wrap: wrap; gap: 12px; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.75);
+            padding: 8px 16px; border-radius: 50px;
+            font-size: 0.82rem; font-weight: 500;
+        }
+        .hero-badge i { color: var(--pink); }
+        .hero-visual { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; }
+        .hero-card-float {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            max-width: 380px; width: 100%;
+            box-shadow: var(--shadow-xl);
+        }
+        .hero-card-float .scan-label {
+            font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase;
+            color: rgba(255,255,255,0.4); font-weight: 600; margin-bottom: 16px;
+        }
+        .scan-image-wrapper {
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .scan-image-wrapper img { width: 100%; filter: brightness(0.85) contrast(1.1); }
+        .scan-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(0deg, rgba(233,30,99,0.3) 0%, transparent 60%);
+        }
+        .scan-result-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .scan-result-label { font-size: 0.82rem; color: rgba(255,255,255,0.55); font-weight: 500; }
+        .scan-result-val { font-size: 0.9rem; color: white; font-weight: 700; }
+        .scan-confidence-bar { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+        .scan-confidence-fill { height: 100%; background: linear-gradient(90deg, var(--pink), #ff6090); border-radius: 3px; transition: width 2s ease; }
+        .scan-status {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3);
+            color: #6ee7b7; padding: 5px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 600;
+        }
+        .scan-status .dot { width:7px; height:7px; background:#10b981; border-radius:50%; animation: blink 1.5s infinite; }
+
+        /* ════════════════════════════════════
+           STATS STRIP
+        ════════════════════════════════════ */
+        .stats-strip { background: var(--gray-900); padding: 50px 0; }
+        .stat-item { text-align: center; padding: 0 24px; }
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.6rem; font-weight: 800;
+            background: linear-gradient(135deg, var(--pink), #f06292);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            line-height: 1;
+        }
+        .stat-label { font-size: 0.85rem; color: rgba(255,255,255,0.5); font-weight: 500; margin-top: 6px; letter-spacing: 0.5px; }
+        .stat-divider { width: 1px; background: rgba(255,255,255,0.1); align-self: stretch; margin: 8px 0; }
+
+        /* ════════════════════════════════════
+           SECTION COMMON
+        ════════════════════════════════════ */
+        .section { padding: 100px 0; }
+        .section-eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            color: var(--pink); font-size: 0.8rem; font-weight: 700;
+            letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;
+        }
+        .section-eyebrow::before { content:''; width:20px; height:2px; background:var(--pink); border-radius:2px; }
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 800;
+            color: var(--gray-900);
+            line-height: 1.2; letter-spacing: -0.5px;
+        }
+        .section-sub { font-size: 1.05rem; color: var(--gray-400); max-width: 560px; line-height: 1.8; margin-top: 12px; }
+        .pill-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 600;
+        }
+
+        /* ════════════════════════════════════
+           AWARENESS
+        ════════════════════════════════════ */
+        .awareness-bg { background: var(--gray-50); }
+        .fact-card {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 24px;
+            border: 1px solid var(--gray-200);
+            display: flex; align-items: flex-start; gap: 16px;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+        .fact-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); border-color: var(--pink-light); }
+        .fact-icon {
+            width: 44px; height: 44px; min-width: 44px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem;
+        }
+        .symptom-chip {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: white;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 50px; padding: 10px 18px;
+            font-size: 0.88rem; font-weight: 500; color: var(--gray-800);
+            transition: var(--transition);
+        }
+        .symptom-chip:hover { border-color: var(--pink); color: var(--pink); background: var(--pink-pale); }
+        .awareness-image-wrap {
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            position: relative;
+            box-shadow: var(--shadow-xl);
+        }
+        .awareness-image-wrap::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, transparent 60%, rgba(233,30,99,0.15));
+        }
+        .awareness-image-wrap img { width: 100%; height: 500px; object-fit: cover; }
+        .risk-badge {
+            position: absolute; bottom: 24px; left: 24px; z-index: 10;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: var(--radius-md); padding: 16px 20px; color: white;
+        }
+
+        /* ════════════════════════════════════
+           TOOLS SECTION
+        ════════════════════════════════════ */
+        .tools-bg { background: white; }
+        .tab-switcher {
+            display: inline-flex;
+            background: var(--gray-100);
+            border-radius: 50px; padding: 5px;
+            gap: 4px;
+        }
+        .tab-btn {
+            padding: 10px 28px; border-radius: 50px;
+            border: none; background: transparent;
+            font-size: 0.9rem; font-weight: 600; color: var(--gray-400);
+            cursor: pointer; transition: var(--transition);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .tab-btn.active {
+            background: white; color: var(--gray-900);
+            box-shadow: var(--shadow-md);
+        }
+        .tab-btn:hover:not(.active) { color: var(--gray-600); }
+        .tool-panel { display: none; }
+        .tool-panel.active { display: block; }
+        .tool-card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+        .tool-card-header {
+            padding: 28px 32px;
+            border-bottom: 1px solid var(--gray-100);
+            display: flex; align-items: center; gap: 16px;
+        }
+        .tool-header-icon {
+            width: 52px; height: 52px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+        }
+        .tool-card-body { padding: 32px; }
+
+        /* ─── Feature Inputs ─── */
+        .feature-row {
+            display: flex; align-items: center; gap: 16px;
+            padding: 14px 18px;
+            background: var(--gray-50);
+            border: 1.5px solid transparent;
+            border-radius: var(--radius-sm);
+            margin-bottom: 10px;
+            transition: var(--transition);
+        }
+        .feature-row:hover { border-color: var(--pink-light); background: #fff5f8; }
+        .feature-row:focus-within { border-color: var(--pink); background: white; box-shadow: 0 0 0 4px rgba(233,30,99,0.08); }
+        .feature-num {
+            width: 28px; height: 28px; min-width: 28px;
+            background: var(--pink); color: white;
+            border-radius: 8px; font-size: 0.75rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .feature-label { flex: 1; font-size: 0.88rem; font-weight: 600; color: var(--gray-700); }
+        .feature-sub { font-size: 0.75rem; color: var(--gray-400); font-weight: 400; }
+        .feature-input {
+            border: none; background: white;
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-size: 0.9rem; font-weight: 500;
+            width: 160px; min-width: 120px;
+            border: 1.5px solid var(--gray-200);
+            transition: var(--transition);
+            outline: none;
+        }
+        .feature-input:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(233,30,99,0.1); }
+
+        /* ─── Upload Zone ─── */
+        .upload-zone {
+            border: 2px dashed var(--gray-200);
+            border-radius: var(--radius-lg);
+            padding: 60px 24px;
+            text-align: center; cursor: pointer;
+            transition: var(--transition);
+            background: var(--gray-50);
+        }
+        .upload-zone:hover, .upload-zone.drag-over {
+            border-color: var(--pink);
+            background: var(--pink-pale);
+        }
+        .upload-icon {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, var(--pink-pale), #ffe0ec);
+            border-radius: 50%; margin: 0 auto 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: var(--pink);
+            transition: var(--transition);
+        }
+        .upload-zone:hover .upload-icon { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(233,30,99,0.2); }
+        .file-chip {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: white; border: 1px solid var(--gray-200);
+            border-radius: 50px; padding: 6px 14px; font-size: 0.82rem;
+            color: var(--gray-700); margin: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ─── Buttons ─── */
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+            color: white; border: none;
+            padding: 14px 36px; border-radius: 50px;
+            font-weight: 600; font-size: 0.95rem;
+            box-shadow: 0 6px 20px rgba(233,30,99,0.35);
+            transition: var(--transition);
+            cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+        }
+        .btn-primary-custom:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(233,30,99,0.45); color: white; }
+        .btn-secondary-custom {
+            background: white; color: var(--gray-700);
+            border: 1.5px solid var(--gray-200);
+            padding: 14px 36px; border-radius: 50px;
+            font-weight: 600; font-size: 0.95rem;
+            transition: var(--transition);
+            cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+        }
+        .btn-secondary-custom:hover { border-color: var(--pink); color: var(--pink); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-purple {
+            background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+            color: white; border: none;
+            padding: 14px 36px; border-radius: 50px;
+            font-weight: 600; font-size: 0.95rem;
+            box-shadow: 0 6px 20px rgba(124,58,237,0.35);
+            transition: var(--transition);
+            cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+        }
+        .btn-purple:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(124,58,237,0.45); color: white; }
+
+        /* ─── Result Card ─── */
+        .result-success {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            border: 1.5px solid #6ee7b7;
+            border-radius: var(--radius-md); padding: 28px; text-align: center;
+        }
+        .result-danger {
+            background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+            border: 1.5px solid #fca5a5;
+            border-radius: var(--radius-md); padding: 28px; text-align: center;
+        }
+        .detection-result-card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-md); margin-bottom: 20px;
+        }
+        .det-card-header {
+            background: var(--gray-900); color: white;
+            padding: 14px 20px;
+            display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem;
+        }
+        .result-img { width: 100%; border-radius: var(--radius-sm); cursor: zoom-in; transition: var(--transition); }
+        .result-img:hover { transform: scale(1.03); box-shadow: var(--shadow-lg); }
+        .pred-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 0; border-bottom: 1px solid var(--gray-100); font-size: 0.88rem;
+        }
+        .pred-row:last-child { border: none; }
+        .conf-bar { height: 5px; background: var(--gray-100); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+        .conf-fill { height: 100%; background: linear-gradient(90deg, var(--pink), #ff6090); border-radius: 3px; }
+
+        /* ─── Disclaimer ─── */
+        .disclaimer-box {
+            background: #fffbeb;
+            border: 1.5px solid #fcd34d;
+            border-radius: var(--radius-md); padding: 18px 22px;
+            display: flex; align-items: flex-start; gap: 14px; margin-top: 20px;
+        }
+        .disclaimer-box i { color: var(--gold); font-size: 1.2rem; margin-top: 2px; flex-shrink: 0; }
+        .disclaimer-box p { margin: 0; font-size: 0.88rem; color: #92400e; line-height: 1.6; }
+
+        /* ════════════════════════════════════
+           ABOUT / TEAM
+        ════════════════════════════════════ */
+        .about-bg { background: var(--gray-900); }
+        .tech-chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.75);
+            padding: 7px 15px; border-radius: 50px; font-size: 0.82rem; font-weight: 500;
+            margin: 4px;
+        }
+        .tumor-card-pro {
+            border-radius: var(--radius-md); padding: 28px;
+            transition: var(--transition);
+        }
+        .tumor-benign { background: linear-gradient(135deg,#ecfdf5,#d1fae5); border: 1.5px solid #6ee7b7; }
+        .tumor-malignant { background: linear-gradient(135deg,#fff1f2,#ffe4e6); border: 1.5px solid #fca5a5; }
+        .tumor-card-pro:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .credit-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: var(--radius-md); padding: 24px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* ════════════════════════════════════
+           FOOTER
+        ════════════════════════════════════ */
+        footer {
+            background: var(--gray-900);
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding: 60px 0 28px;
+        }
+        .footer-brand { font-weight: 800; font-size: 1.2rem; color: white; display: flex; align-items: center; gap: 10px; }
+        .footer-desc { color: rgba(255,255,255,0.4); font-size: 0.88rem; line-height: 1.8; max-width: 280px; margin-top: 12px; }
+        .footer-title { font-weight: 700; color: rgba(255,255,255,0.9); font-size: 0.9rem; margin-bottom: 16px; letter-spacing: 0.5px; }
+        .footer-link { display: block; color: rgba(255,255,255,0.45); font-size: 0.88rem; text-decoration: none; padding: 4px 0; transition: var(--transition); }
+        .footer-link:hover { color: var(--pink); padding-left: 6px; }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 24px; margin-top: 48px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .footer-bottom p { color: rgba(255,255,255,0.3); font-size: 0.82rem; margin: 0; }
+
+        /* ════════════════════════════════════
+           LIGHTBOX
+        ════════════════════════════════════ */
+        .lightbox {
+            display: none; position: fixed; z-index: 9999;
+            inset: 0; background: rgba(0,0,0,0.92);
+            align-items: center; justify-content: center;
+            cursor: zoom-out;
+        }
+        .lightbox.open { display: flex; }
+        .lightbox img { max-width: 90vw; max-height: 90vh; border-radius: var(--radius-md); box-shadow: 0 0 60px rgba(255,255,255,0.1); }
+        .lightbox-x { position: fixed; top: 20px; right: 28px; color: white; font-size: 2.5rem; cursor: pointer; opacity: 0.7; transition: opacity 0.2s; }
+        .lightbox-x:hover { opacity: 1; }
+
+        /* ════════════════════════════════════
+           BACK TO TOP
+        ════════════════════════════════════ */
+        #backTop {
+            position: fixed; bottom: 28px; right: 28px; z-index: 1000;
+            width: 46px; height: 46px;
+            background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+            color: white; border: none; border-radius: 50%;
+            font-size: 1rem;
+            box-shadow: 0 4px 16px rgba(233,30,99,0.45);
+            cursor: pointer; opacity: 0; pointer-events: none;
+            transition: var(--transition);
+            display: flex; align-items: center; justify-content: center;
+        }
+        #backTop.show { opacity: 1; pointer-events: all; }
+        #backTop:hover { transform: translateY(-3px); }
+
+        /* ════════════════════════════════════
+           RESPONSIVE
+        ════════════════════════════════════ */
+        @media (max-width: 991px) {
+            .hero-content { padding: 100px 0 60px; }
+            .hero-visual { margin-top: 48px; }
+            .hero-card-float { max-width: 320px; }
+        }
+        @media (max-width: 767px) {
+            .section { padding: 70px 0; }
+            .tab-btn { padding: 9px 18px; font-size: 0.82rem; }
+            .hero-title { font-size: 2.4rem; }
+            .stats-strip .row { gap: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg sticky-top" id="mainNav">
+    <div class="container">
+        <div class="navbar-inner w-100">
+            <a class="navbar-brand" href="#home">
+                <div class="brand-icon"><i class="fas fa-ribbon"></i></div>
+                BreastCancerAI
+            </a>
+            <button class="navbar-toggler border-0 ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navCollapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navCollapse">
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#awareness">Awareness</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tools">Detection Tools</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+                    <li class="nav-item ms-2"><a class="nav-link nav-cta" href="#tools">Get Started</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section id="home" class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-glow-1"></div>
+    <div class="hero-glow-2"></div>
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 hero-content" data-aos="fade-right" data-aos-duration="900">
+                <div class="hero-eyebrow">AI-Powered Medical Detection Platform</div>
+                <h1 class="hero-title">
+                    Detect Breast Cancer<br>
+                    <span class="accent">Earlier. Smarter.</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Advanced deep learning models trained on 3 global mammography datasets.
+                    Clinical-grade AI assistance for earlier, more accurate detection.
+                </p>
+                <div class="hero-actions">
+                    <a href="#tools" class="btn-hero-primary">
+                        <i class="fas fa-stethoscope"></i> Start Detection
+                    </a>
+                    <a href="#awareness" class="btn-hero-secondary">
+                        <i class="fas fa-play-circle"></i> Learn More
+                    </a>
+                </div>
+                <div class="hero-badges">
+                    <span class="hero-badge"><i class="fas fa-award"></i> 95%+ Accuracy</span>
+                    <span class="hero-badge"><i class="fas fa-database"></i> Wisconsin Dataset</span>
+                    <span class="hero-badge"><i class="fas fa-shield-alt"></i> Educational Use</span>
+                </div>
+            </div>
+            <div class="col-lg-6 hero-visual" data-aos="fade-left" data-aos-duration="900" data-aos-delay="150">
+                <div class="hero-card-float">
+                    <div class="scan-label"><i class="fas fa-circle me-2" style="color:#10b981;font-size:0.5rem;vertical-align:middle;"></i> Live AI Analysis</div>
+                    <div class="scan-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?w=400&fit=crop&q=80" alt="Medical scan">
+                        <div class="scan-overlay"></div>
+                    </div>
+                    <div class="scan-result-row">
+                        <span class="scan-result-label">Model Confidence</span>
+                        <span class="scan-result-val" style="color:#f48fb1;">96.4%</span>
+                    </div>
+                    <div class="scan-confidence-bar"><div class="scan-confidence-fill" style="width:96%;"></div></div>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="scan-result-label">Status</span>
+                        <span class="scan-status"><span class="dot"></span> Analysis Complete</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     STATS STRIP
+══════════════════════════════════════ -->
+<section class="stats-strip">
+    <div class="container">
+        <div class="row g-4 justify-content-center">
+            <div class="col-6 col-md-3">
+                <div class="stat-item" data-aos="fade-up">
+                    <div class="stat-number">1 in 8</div>
+                    <div class="stat-label">Women lifetime risk</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item" data-aos="fade-up" data-aos-delay="100">
+                    <div class="stat-number">95%+</div>
+                    <div class="stat-label">AI prediction accuracy</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item" data-aos="fade-up" data-aos-delay="200">
+                    <div class="stat-number">99%</div>
+                    <div class="stat-label">Survival if detected early</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item" data-aos="fade-up" data-aos-delay="300">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">Mammography datasets</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     AWARENESS
+══════════════════════════════════════ -->
+<section id="awareness" class="section awareness-bg">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <!-- Text -->
+            <div class="col-lg-6" data-aos="fade-right">
+                <div class="section-eyebrow">Breast Cancer Awareness</div>
+                <h2 class="section-title">Know the Signs.<br>Act Early.</h2>
+                <p class="section-sub">Early detection dramatically improves outcomes. Understanding risk factors and symptoms is the first step toward proactive health.</p>
+
+                <div class="d-flex flex-column gap-3 mt-4 mb-4">
+                    <div class="fact-card" data-aos="fade-up" data-aos-delay="50">
+                        <div class="fact-icon" style="background:#dcfce7;"><i class="fas fa-heart-pulse" style="color:#16a34a;"></i></div>
+                        <div>
+                            <div class="fw-semibold mb-1">99% Survival Rate with Early Detection</div>
+                            <div style="font-size:0.85rem;color:var(--gray-400);">When diagnosed at the localized stage, the 5-year survival rate reaches 99%.</div>
+                        </div>
+                    </div>
+                    <div class="fact-card" data-aos="fade-up" data-aos-delay="100">
+                        <div class="fact-icon" style="background:#fee2e2;"><i class="fas fa-chart-line" style="color:#dc2626;"></i></div>
+                        <div>
+                            <div class="fw-semibold mb-1">#2 Cause of Cancer Death in Women</div>
+                            <div style="font-size:0.85rem;color:var(--gray-400);">Approximately 300,000 new cases diagnosed annually in the United States alone.</div>
+                        </div>
+                    </div>
+                    <div class="fact-card" data-aos="fade-up" data-aos-delay="150">
+                        <div class="fact-icon" style="background:#ede9fe;"><i class="fas fa-magnifying-glass" style="color:#7c3aed;"></i></div>
+                        <div>
+                            <div class="fw-semibold mb-1">Regular Screening Saves Lives</div>
+                            <div style="font-size:0.85rem;color:var(--gray-400);">Annual mammograms starting at age 40 significantly reduce mortality rates.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-eyebrow mt-2">Common Symptoms</div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <span class="symptom-chip"><i class="fas fa-circle-dot" style="color:var(--pink);font-size:0.6rem;"></i> Lump in breast or armpit</span>
+                    <span class="symptom-chip"><i class="fas fa-circle-dot" style="color:var(--pink);font-size:0.6rem;"></i> Change in shape or size</span>
+                    <span class="symptom-chip"><i class="fas fa-circle-dot" style="color:var(--pink);font-size:0.6rem;"></i> Nipple discharge or inversion</span>
+                    <span class="symptom-chip"><i class="fas fa-circle-dot" style="color:var(--pink);font-size:0.6rem;"></i> Skin dimpling or redness</span>
+                    <span class="symptom-chip"><i class="fas fa-circle-dot" style="color:var(--pink);font-size:0.6rem;"></i> Persistent breast pain</span>
+                </div>
+            </div>
+            <!-- Image -->
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="awareness-image-wrap">
+                    <img src="https://images.unsplash.com/photo-1576091160399-1d65c2794e2a?w=700&fit=crop&q=80" alt="Breast cancer awareness">
+                    <div class="risk-badge">
+                        <div style="font-size:0.72rem;letter-spacing:1px;text-transform:uppercase;opacity:0.5;margin-bottom:4px;">Lifetime Risk</div>
+                        <div style="font-size:1.8rem;font-weight:800;color:white;">12.5%</div>
+                        <div style="font-size:0.78rem;opacity:0.6;">1 in 8 women</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     DETECTION TOOLS
+══════════════════════════════════════ -->
+<section id="tools" class="section tools-bg">
+    <div class="container">
+        <!-- Header -->
+        <div class="text-center mb-5" data-aos="fade-up">
+            <div class="section-eyebrow" style="justify-content:center;">AI Detection Suite</div>
+            <h2 class="section-title">Two Powerful Tools.<br>One Platform.</h2>
+            <p class="section-sub mx-auto text-center">Choose from clinical biopsy data analysis or direct mammography image mass detection.</p>
+            <!-- Tab Switcher -->
+            <div class="tab-switcher mt-4">
+                <button class="tab-btn active" onclick="switchTab('clinical', this)">
+                    <i class="fas fa-table"></i> Clinical Data (Wisconsin)
+                </button>
+                <button class="tab-btn" onclick="switchTab('imaging', this)">
+                    <i class="fas fa-x-ray"></i> Mammography Imaging
+                </button>
+            </div>
+        </div>
+
+        <!-- ── TAB: Clinical ── -->
+        <div id="panel-clinical" class="tool-panel active" data-aos="fade-up">
+            <div class="tool-card">
+                <div class="tool-card-header">
+                    <div class="tool-header-icon" style="background:linear-gradient(135deg,#fce4ec,#f8bbd9);">
+                        <i class="fas fa-microscope" style="color:var(--pink);"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold fs-5">Wisconsin Biopsy Predictor</div>
+                        <div style="font-size:0.85rem;color:var(--gray-400);">Enter 30 FNA biopsy measurements — Random Forest predicts Benign or Malignant</div>
+                    </div>
+                    <span class="pill-badge ms-auto" style="background:#dcfce7;color:#16a34a;">
+                        <i class="fas fa-circle" style="font-size:0.5rem;"></i> 95.2% Accuracy
+                    </span>
+                </div>
+                <div class="tool-card-body">
+                    <form action="/predict" method="post" id="predictForm">
+                        {% for feature in features %}
+                        <div class="feature-row">
+                            <div class="feature-num">{{ loop.index }}</div>
+                            <div class="feature-label">
+                                {{ feature }}
+                                <div class="feature-sub">Continuous numeric value</div>
+                            </div>
+                            <input type="number" step="0.001" min="0"
+                                   class="feature-input"
+                                   name="value{{ loop.index }}" id="value{{ loop.index }}"
+                                   placeholder="0.000" required>
+                        </div>
+                        {% endfor %}
+
+                        {% if prediction_result %}
+                        <div class="mt-4 {{ 'result-danger' if prediction_result == 'Malignant' else 'result-success' }}">
+                            <i class="fas fa-{{ 'exclamation-circle fa-3x text-danger' if prediction_result == 'Malignant' else 'check-circle fa-3x text-success' }} mb-3"></i>
+                            <h3 class="fw-bold {{ 'text-danger' if prediction_result == 'Malignant' else 'text-success' }}">{{ prediction_result }}</h3>
+                            <p class="mb-0 text-muted">Confidence: {{ confidence }}%</p>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+                            <button type="submit" class="btn-primary-custom">
+                                <i class="fas fa-brain"></i> Predict Cancer Type
+                            </button>
+                            <button type="button" class="btn-secondary-custom" onclick="loadSample()">
+                                <i class="fas fa-database"></i> Load Sample Data
+                            </button>
+                            <button type="button" class="btn-secondary-custom" onclick="clearForm()">
+                                <i class="fas fa-rotate-left"></i> Clear All
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="disclaimer-box">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        <p><strong>Medical Disclaimer:</strong> This tool is for educational and research purposes only. It does <strong>not</strong> constitute a clinical diagnosis. Always consult a licensed healthcare professional for medical decisions.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── TAB: Imaging ── -->
+        <div id="panel-imaging" class="tool-panel" data-aos="fade-up">
+            <div class="tool-card">
+                <div class="tool-card-header">
+                    <div class="tool-header-icon" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);">
+                        <i class="fas fa-x-ray" style="color:var(--purple);"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold fs-5">Mammography Mass Detector</div>
+                        <div style="font-size:0.85rem;color:var(--gray-400);">Upload mammography images — Faster R-CNN / YOLOv8 detects suspicious masses</div>
+                    </div>
+                    <span class="pill-badge ms-auto" style="background:#ede9fe;color:#7c3aed;">
+                        <i class="fas fa-circle" style="font-size:0.5rem;"></i> Deep Learning
+                    </span>
+                </div>
+                <div class="tool-card-body">
+                    <form action="/detect" method="post" enctype="multipart/form-data" id="detectForm">
+                        <div class="upload-zone" id="dropZone" onclick="document.getElementById('imgFile').click()">
+                            <div class="upload-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+                            <h5 class="fw-bold mb-2">Drop mammography images here</h5>
+                            <p style="color:var(--gray-400);font-size:0.9rem;margin:0;">Supports JPG, PNG, DICOM (.dcm) &nbsp;·&nbsp; Multiple files allowed</p>
+                            <input type="file" id="imgFile" name="file" multiple accept="image/*,.dcm" required class="d-none" onchange="previewFiles(this)">
+                        </div>
+                        <div id="filePreview" class="d-flex flex-wrap gap-2 mt-3"></div>
+
+                        <div class="mt-4 p-4" style="background:var(--gray-50);border-radius:var(--radius-md);border:1px solid var(--gray-200);">
+                            <label class="fw-semibold mb-2 d-block" style="font-size:0.9rem;">
+                                <i class="fas fa-file-code me-2" style="color:var(--gray-400);"></i>
+                                Optional: COCO JSON ground truth annotations
+                            </label>
+                            <input type="file" id="gt_file" name="gt_file" accept=".json"
+                                   style="font-size:0.88rem;"
+                                   class="form-control border-0" style="background:white;">
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn-purple">
+                                <i class="fas fa-magnifying-glass-chart"></i> Detect Masses
+                            </button>
+                        </div>
+                    </form>
+
+                    {% if message %}
+                    <p class="text-center mt-3 fw-semibold" style="color:var(--pink);">{{ message }}</p>
+                    {% endif %}
+
+                    {% if all_results %}
+                    <div style="height:1px;background:var(--gray-100);margin:32px 0;"></div>
+                    <h5 class="fw-bold mb-4">
+                        <i class="fas fa-chart-scatter me-2" style="color:var(--purple);"></i>
+                        Detection Results
+                    </h5>
+                    {% for result in all_results %}
+                    <div class="detection-result-card">
+                        <div class="det-card-header">
+                            <i class="fas fa-file-image" style="color:rgba(255,255,255,0.5);"></i>
+                            {{ result.filename }}
+                        </div>
+                        <div class="p-4">
+                            {% if result.error %}
+                            <div class="alert alert-danger rounded-3 py-3"><i class="fas fa-times-circle me-2"></i>{{ result.error }}</div>
+                            {% else %}
+                            <div class="row g-3">
+                                <div class="col-md-{{ '4' if result.ground_truth_image else '6' }}">
+                                    <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--gray-400);font-weight:600;margin-bottom:8px;">Input Image</div>
+                                    <img class="result-img" src="data:image/jpeg;base64,{{ result.original_image }}" alt="Input" onclick="openLightbox(this.src)">
+                                </div>
+                                {% if result.ground_truth_image %}
+                                <div class="col-md-4">
+                                    <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--gray-400);font-weight:600;margin-bottom:8px;">Ground Truth</div>
+                                    <img class="result-img" src="data:image/jpeg;base64,{{ result.ground_truth_image }}" alt="Ground Truth" onclick="openLightbox(this.src)">
+                                </div>
+                                {% endif %}
+                                <div class="col-md-{{ '4' if result.ground_truth_image else '6' }}">
+                                    <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--gray-400);font-weight:600;margin-bottom:8px;">AI Prediction</div>
+                                    <img class="result-img" src="data:image/jpeg;base64,{{ result.inferred_image }}" alt="Prediction" onclick="openLightbox(this.src)">
+                                    <a href="data:image/jpeg;base64,{{ result.inferred_image }}"
+                                       download="{{ result.filename.split('.')[0] }}_prediction.jpg"
+                                       class="btn-secondary-custom mt-3 justify-content-center" style="font-size:0.82rem;padding:8px 20px;">
+                                        <i class="fas fa-download"></i> Download
+                                    </a>
+                                    {% if result.predictions %}
+                                    <div class="mt-3 p-3" style="background:var(--gray-50);border-radius:var(--radius-sm);max-height:180px;overflow-y:auto;">
+                                        <div style="font-size:0.75rem;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Predictions</div>
+                                        {% for pred in result.predictions %}
+                                        <div class="pred-row">
+                                            <span style="font-weight:600;font-size:0.85rem;">Category {{ pred.category_id }}</span>
+                                            <span style="font-weight:700;color:var(--pink);">{{ "%.0f"|format(pred.score * 100) }}%</span>
+                                        </div>
+                                        <div class="conf-bar"><div class="conf-fill" style="width:{{ "%.0f"|format(pred.score * 100) }}%;"></div></div>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <p style="font-size:0.85rem;color:var(--gray-400);text-align:center;margin-top:12px;">No masses detected</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+
+                    <div class="disclaimer-box">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        <p><strong>Medical Disclaimer:</strong> AI-assisted detection aids screening only. Not a substitute for clinical radiology. Always consult a licensed radiologist or oncologist.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     ABOUT
+══════════════════════════════════════ -->
+<section id="about" class="section about-bg">
+    <div class="container">
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-6" data-aos="fade-right">
+                <div class="section-eyebrow" style="color:rgba(255,255,255,0.5);">About the Platform</div>
+                <h2 class="section-title" style="color:white;">Built for Awareness.<br>Powered by AI.</h2>
+                <p style="color:rgba(255,255,255,0.55);font-size:1rem;line-height:1.9;margin-top:16px;">
+                    This platform combines two complementary AI models: a classical ML predictor on tabular biopsy data, and a deep learning object detector for raw mammography scans.
+                </p>
+
+                <div class="row g-3 mt-4">
+                    <div class="col-12">
+                        <div class="credit-card">
+                            <div class="fw-bold mb-3" style="color:white;font-size:1rem;">Technology Stack</div>
+                            <div>
+                                <span class="tech-chip"><i class="fab fa-python"></i> Python 3.10</span>
+                                <span class="tech-chip">PyTorch</span>
+                                <span class="tech-chip">Detectron2</span>
+                                <span class="tech-chip">YOLOv8</span>
+                                <span class="tech-chip">scikit-learn</span>
+                                <span class="tech-chip">Flask</span>
+                                <span class="tech-chip">Bootstrap 5</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="credit-card">
+                            <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.4);margin-bottom:6px;">Developer</div>
+                            <div class="fw-bold" style="color:white;">Solaman UM</div>
+                            <div style="font-size:0.85rem;color:rgba(255,255,255,0.45);">MCA Final Year · 2020 · Enhanced 2026</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="credit-card">
+                            <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.4);margin-bottom:6px;">Datasets Used</div>
+                            <div style="font-size:0.85rem;color:rgba(255,255,255,0.7);">UCI Wisconsin · InBreast · CBIS-DDSM · MIAS</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="d-flex flex-column gap-4">
+                    <div class="tumor-card-pro tumor-benign">
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <div style="width:40px;height:40px;background:white;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                                <i class="fas fa-thumbs-up text-success"></i>
+                            </div>
+                            <h5 class="fw-bold text-success mb-0">Benign Tumor</h5>
+                        </div>
+                        <p style="margin:0;font-size:0.9rem;color:#166534;">Non-cancerous growth. Does not invade nearby tissue or spread to other organs. Usually harmless and often only requires monitoring.</p>
+                    </div>
+                    <div class="tumor-card-pro tumor-malignant">
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <div style="width:40px;height:40px;background:white;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                                <i class="fas fa-exclamation-triangle text-danger"></i>
+                            </div>
+                            <h5 class="fw-bold text-danger mb-0">Malignant Tumor</h5>
+                        </div>
+                        <p style="margin:0;font-size:0.9rem;color:#991b1b;">Cancerous growth. Can invade surrounding tissue and metastasize through the lymphatic system or bloodstream. Requires prompt medical intervention.</p>
+                    </div>
+                    <div class="credit-card" style="border:1px solid rgba(255,255,255,0.1);">
+                        <div class="fw-bold mb-3" style="color:white;">External Resources</div>
+                        <div class="d-flex flex-column gap-2">
+                            <a href="https://www.cancer.org" target="_blank" style="color:rgba(255,255,255,0.55);font-size:0.88rem;text-decoration:none;display:flex;align-items:center;gap:8px;transition:var(--transition);" onmouseover="this.style.color='#f48fb1'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">
+                                <i class="fas fa-external-link-alt" style="font-size:0.75rem;"></i> American Cancer Society
+                            </a>
+                            <a href="https://www.breastcancer.org" target="_blank" style="color:rgba(255,255,255,0.55);font-size:0.88rem;text-decoration:none;display:flex;align-items:center;gap:8px;transition:var(--transition);" onmouseover="this.style.color='#f48fb1'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">
+                                <i class="fas fa-external-link-alt" style="font-size:0.75rem;"></i> BreastCancer.org
+                            </a>
+                            <a href="https://github.com/monajemi-arman/breast_cancer_detection" target="_blank" style="color:rgba(255,255,255,0.55);font-size:0.88rem;text-decoration:none;display:flex;align-items:center;gap:8px;transition:var(--transition);" onmouseover="this.style.color='#f48fb1'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">
+                                <i class="fab fa-github" style="font-size:0.75rem;"></i> GitHub — Project Repository
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer>
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-4">
+                <div class="footer-brand">
+                    <div class="brand-icon"><i class="fas fa-ribbon"></i></div>
+                    BreastCancerAI
+                </div>
+                <p class="footer-desc">AI-powered breast cancer awareness and detection platform. For educational purposes only. Not a substitute for professional medical advice.</p>
+            </div>
+            <div class="col-6 col-lg-2">
+                <div class="footer-title">Platform</div>
+                <a href="#home" class="footer-link">Home</a>
+                <a href="#awareness" class="footer-link">Awareness</a>
+                <a href="#tools" class="footer-link">Detection Tools</a>
+                <a href="#about" class="footer-link">About</a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="footer-title">Resources</div>
+                <a href="https://www.cancer.org" target="_blank" class="footer-link">American Cancer Society</a>
+                <a href="https://www.breastcancer.org" target="_blank" class="footer-link">BreastCancer.org</a>
+                <a href="https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic" target="_blank" class="footer-link">UCI Wisconsin Dataset</a>
+                <a href="https://github.com/monajemi-arman/breast_cancer_detection" target="_blank" class="footer-link">GitHub Repository</a>
+            </div>
+            <div class="col-lg-3">
+                <div class="footer-title">Disclaimer</div>
+                <p style="font-size:0.82rem;color:rgba(255,255,255,0.35);line-height:1.8;">This is a non-commercial educational project. Always consult qualified medical professionals for health concerns.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Solaman UM &nbsp;·&nbsp; All Rights Reserved &nbsp;·&nbsp; Educational Use Only</p>
+            <p>Made with <i class="fas fa-heart" style="color:var(--pink);"></i> for MCA Final Year Project</p>
+        </div>
+    </div>
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <span class="lightbox-x" onclick="closeLightbox()">×</span>
+    <img id="lightboxImg" src="" alt="Zoom">
+</div>
+
+<!-- Back to top -->
+<button id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-arrow-up"></i></button>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>
+AOS.init({ duration: 900, once: true, offset: 60 });
+
+/* ─── Tab switching ─── */
+function switchTab(name, btn) {
+    document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+}
+
+/* ─── Sample data ─── */
+function loadSample() {
+    const s=[17.99,10.38,122.8,1001,0.1184,0.2776,0.3001,0.1471,0.2419,0.07871,
+             1.095,0.9053,8.589,153.4,0.006399,0.04904,0.05373,0.01587,0.03003,0.006193,
+             25.38,17.33,184.6,2019,0.1622,0.6656,0.7119,0.2654,0.4601,0.1189];
+    for(let i=1;i<=30;i++){const e=document.getElementById('value'+i);if(e)e.value=s[i-1];}
+}
+function clearForm(){for(let i=1;i<=30;i++){const e=document.getElementById('value'+i);if(e)e.value='';}}
+
+/* ─── File preview ─── */
+function previewFiles(input) {
+    const c = document.getElementById('filePreview');
+    c.innerHTML = '';
+    Array.from(input.files).forEach(f => {
+        c.innerHTML += `<span class="file-chip"><i class="fas fa-file-image" style="color:var(--pink);"></i>${f.name} <span style="opacity:0.5;font-size:0.75rem;">(${(f.size/1024).toFixed(0)}KB)</span></span>`;
+    });
+    const dz = document.getElementById('dropZone');
+    dz.style.borderColor = 'var(--pink)';
+    dz.style.background = 'var(--pink-pale)';
+}
+
+/* ─── Drag & drop ─── */
+const dz = document.getElementById('dropZone');
+if (dz) {
+    ['dragover','dragenter'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add('drag-over'); }));
+    ['dragleave','dragend'].forEach(e => dz.addEventListener(e, () => dz.classList.remove('drag-over')));
+    dz.addEventListener('drop', e => {
+        e.preventDefault(); dz.classList.remove('drag-over');
+        const fi = document.getElementById('imgFile');
+        fi.files = e.dataTransfer.files;
+        previewFiles(fi);
+    });
+}
+
+/* ─── Lightbox ─── */
+function openLightbox(src) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeLightbox(); });
+
+/* ─── Navbar scroll ─── */
+window.addEventListener('scroll', () => {
+    document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 20);
+    document.getElementById('backTop').classList.toggle('show', window.scrollY > 400);
+    // Active nav
+    const sections = document.querySelectorAll('section[id]');
+    const links = document.querySelectorAll('.nav-link[href^="#"]');
+    let cur = '';
+    sections.forEach(s => { if(window.scrollY >= s.offsetTop - 90) cur = s.id; });
+    links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#'+cur));
+});
+
+/* ─── Animate scan bar on load ─── */
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        document.querySelectorAll('.scan-confidence-fill').forEach(el => {
+            const w = el.style.width; el.style.width = '0'; 
+            setTimeout(() => el.style.width = w, 200);
+        });
+    }, 800);
+});
+</script>
+</body>
+</html>

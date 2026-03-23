@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Prediction Result | Breast Cancer AI Predictor</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --pink: #e91e63; --rose: #f8bbd9; }
+        body { font-family: 'Poppins', sans-serif; background: #f8f9fa; }
+
+        /* Navbar */
+        .navbar-brand { color: var(--pink) !important; font-weight: 700; }
+
+        /* Hero Result Banner */
+        .result-banner-malignant {
+            background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%);
+            color: white; padding: 80px 0;
+        }
+        .result-banner-benign {
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            color: white; padding: 80px 0;
+        }
+        .result-icon { font-size: 6rem; margin-bottom: 20px; }
+        .result-title { font-size: 3rem; font-weight: 700; }
+
+        /* Cards */
+        .info-card { border: none; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); padding: 30px; }
+        .chart-container { max-width: 300px; margin: 0 auto; }
+
+        /* Progress bars */
+        .prob-bar { height: 20px; border-radius: 10px; }
+
+        /* Timeline */
+        .step { padding: 15px; border-left: 3px solid var(--pink); margin-bottom: 15px; }
+
+        footer { background: var(--pink); color: white; padding: 40px 0; }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-4" href="/"><i class="fas fa-heartbeat me-2"></i>BreastCancerAI</a>
+        <a href="/" class="btn btn-outline-danger ms-auto px-4"><i class="fas fa-arrow-left me-2"></i>Predict Again</a>
+    </div>
+</nav>
+
+<!-- Result Banner -->
+<section class="{% if output == 'Malignant' %}result-banner-malignant{% else %}result-banner-benign{% endif %} text-center">
+    <div class="container">
+        <div class="result-icon">
+            {% if output == 'Malignant' %}
+                <i class="fas fa-exclamation-triangle"></i>
+            {% else %}
+                <i class="fas fa-check-circle"></i>
+            {% endif %}
+        </div>
+        <h1 class="result-title mb-3">
+            {% if output == 'Malignant' %}
+                ⚠️ Malignant Tumor Detected
+            {% else %}
+                ✅ Benign Tumor Detected
+            {% endif %}
+        </h1>
+        <p class="lead fs-4 mb-0">Confidence: <strong>{{ accuracy }}</strong> &nbsp;|&nbsp; Time: <strong>{{ time }}s</strong></p>
+    </div>
+</section>
+
+<!-- Main Results -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- Probability Chart -->
+            <div class="col-lg-4">
+                <div class="info-card text-center h-100">
+                    <h4 class="fw-bold mb-4"><i class="fas fa-chart-pie me-2 text-danger"></i>Probability Chart</h4>
+                    <div class="chart-container">
+                        <canvas id="probChart"></canvas>
+                    </div>
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="fw-semibold text-danger">Malignant</span>
+                            <span>{{ prob_malignant }}%</span>
+                        </div>
+                        <div class="progress mb-3">
+                            <div class="progress-bar bg-danger prob-bar" style="width: {{ prob_malignant }}%"></div>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="fw-semibold text-success">Benign</span>
+                            <span>{{ prob_benign }}%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success prob-bar" style="width: {{ prob_benign }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Details -->
+            <div class="col-lg-4">
+                <div class="info-card h-100">
+                    <h4 class="fw-bold mb-4"><i class="fas fa-stethoscope me-2 text-danger"></i>Diagnosis Summary</h4>
+                    <table class="table table-borderless">
+                        <tr>
+                            <td class="fw-semibold">Result</td>
+                            <td>
+                                <span class="badge {% if output == 'Malignant' %}bg-danger{% else %}bg-success{% endif %} fs-6 px-3 py-2">
+                                    {{ output }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold">Confidence</td>
+                            <td><strong class="text-primary fs-5">{{ accuracy }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold">Predict Time</td>
+                            <td>{{ time }} seconds</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold">Model</td>
+                            <td>Random Forest</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold">Dataset</td>
+                            <td>Wisconsin (UCI)</td>
+                        </tr>
+                    </table>
+                    <div class="alert {% if output == 'Malignant' %}alert-danger{% else %}alert-success{% endif %} mt-3">
+                        {% if output == 'Malignant' %}
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>Please consult an oncologist immediately.</strong>
+                        {% else %}
+                            <i class="fas fa-smile me-2"></i>
+                            <strong>Likely non-cancerous. Regular checkups advised.</strong>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- What to Do Next -->
+            <div class="col-lg-4">
+                <div class="info-card h-100">
+                    <h4 class="fw-bold mb-4"><i class="fas fa-list-check me-2 text-danger"></i>Next Steps</h4>
+                    {% if output == 'Malignant' %}
+                    <div class="step">
+                        <strong>1. Don't Panic</strong>
+                        <p class="mb-0 text-muted small">AI tools support but don't replace medical diagnosis.</p>
+                    </div>
+                    <div class="step">
+                        <strong>2. See a Specialist</strong>
+                        <p class="mb-0 text-muted small">Visit an oncologist or breast cancer specialist.</p>
+                    </div>
+                    <div class="step">
+                        <strong>3. Get a Biopsy</strong>
+                        <p class="mb-0 text-muted small">Confirm with official medical biopsy test.</p>
+                    </div>
+                    <div class="step">
+                        <strong>4. Explore Treatment</strong>
+                        <p class="mb-0 text-muted small">Surgery, chemo, radiation options available.</p>
+                    </div>
+                    {% else %}
+                    <div class="step">
+                        <strong>1. Annual Screening</strong>
+                        <p class="mb-0 text-muted small">Schedule regular mammogram screening.</p>
+                    </div>
+                    <div class="step">
+                        <strong>2. Healthy Lifestyle</strong>
+                        <p class="mb-0 text-muted small">Exercise, balanced diet, avoid alcohol.</p>
+                    </div>
+                    <div class="step">
+                        <strong>3. Self-Examination</strong>
+                        <p class="mb-0 text-muted small">Monthly self-breast exam for early detection.</p>
+                    </div>
+                    <div class="step">
+                        <strong>4. Stay Informed</strong>
+                        <p class="mb-0 text-muted small">Know your family history and risk factors.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Benign vs Malignant Info -->
+        <div class="row g-4 mt-2">
+            <div class="col-md-6">
+                <div class="info-card" style="border-left: 5px solid #28a745;">
+                    <h5 class="text-success fw-bold"><i class="fas fa-thumbs-up me-2"></i>About Benign Tumors</h5>
+                    <p class="text-muted mb-0">Non-cancerous and do not invade nearby tissue. Usually harmless but monitored regularly. May be removed if causing discomfort.</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="info-card" style="border-left: 5px solid #dc3545;">
+                    <h5 class="text-danger fw-bold"><i class="fas fa-exclamation-triangle me-2"></i>About Malignant Tumors</h5>
+                    <p class="text-muted mb-0">Cancerous and aggressive. Can invade surrounding tissue and spread (metastasize). Requires immediate medical attention and treatment.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Predict Again Button -->
+        <div class="text-center mt-5">
+            <a href="/" class="btn btn-danger btn-lg px-5 py-3 me-3">
+                <i class="fas fa-redo me-2"></i>Predict Again
+            </a>
+            <button onclick="window.print()" class="btn btn-outline-secondary btn-lg px-5 py-3">
+                <i class="fas fa-print me-2"></i>Print Result
+            </button>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="alert mt-4 p-4" style="background:#f8bbd9; border-left: 5px solid #e91e63;">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Disclaimer:</strong> This is an educational AI tool. Not for medical diagnosis. Always consult a qualified healthcare professional.
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="text-center">
+    <div class="container">
+        <i class="fas fa-ribbon fa-3x mb-3"></i>
+        <h5>Breast Cancer Predictor</h5>
+        <p class="mb-0">© 2026 Solaman UM | MCA Final Year Project | Educational Use Only</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const ctx = document.getElementById('probChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Malignant', 'Benign'],
+            datasets: [{
+                data: [{{ prob_malignant }}, {{ prob_benign }}],
+                backgroundColor: ['#dc3545', '#28a745'],
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { font: { size: 14 } } }
+            }
+        }
+    });
+</script>
+</body>
+</html>
